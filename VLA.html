@@ -1,0 +1,158 @@
+
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>body {
+    font-family: Arial, sans-serif;
+    background-color: #121212;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #1e1e1e;
+    padding: 20px 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    width: 90%;
+    max-width: 400px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+}
+
+input, textarea, select, button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: none;
+    font-size: 14px;
+}
+
+button {
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    background-color: #45a049;
+}
+
+#message {
+    text-align: center;
+    margin-top: 15px;
+    font-weight: bold;
+}
+</style>
+      </head>
+      <body>
+        <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vigo Labs Application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container" id="app-container">
+        <h1>Vigo Labs Developer Application</h1>
+        <form id="application-form">
+            <label for="discord">Discord Username:</label>
+            <input type="text" id="discord" name="discord" required>
+
+            <label for="age">Age:</label>
+            <input type="number" id="age" name="age" required min="13">
+
+            <label for="reason">Why do you want to be a Vigo Labs developer?</label>
+            <textarea id="reason" name="reason" required></textarea>
+
+            <label for="branch">Branch (Type of Developer):</label>
+            <select id="branch" name="branch" required>
+                <option value="">Select a branch</option>
+                <option value="Coder">Coder</option>
+                <option value="Promoter">Promoter</option>
+                <option value="Jump Monks Developer">Jump Monks Developer</option>
+            </select>
+
+            <button type="submit">Submit Application</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+        <script>
+    (function() {
+      const parent = window.parent;
+      console.log = (...args) => parent.postMessage({ type: 'log', data: args.join(' ') }, '*');
+      console.error = (...args) => parent.postMessage({ type: 'error', data: args.join(' ') }, '*');
+      window.onerror = (msg, url, line) => parent.postMessage({ type: 'error', data: msg + ' (Line ' + line + ')' }, '*');
+    })();
+    const form = document.getElementById('application-form');
+const message = document.getElementById('message');
+const container = document.getElementById('app-container');
+
+// Check if user has already submitted
+if (localStorage.getItem('applicationSubmitted')) {
+    container.innerHTML = "<h1>You've Already Done This Application</h1>";
+}
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const discord = document.getElementById('discord').value.trim();
+    const age = parseInt(document.getElementById('age').value);
+    const reason = document.getElementById('reason').value.trim();
+    const branch = document.getElementById('branch').value;
+
+    if (age < 13) {
+        message.textContent = "You must be at least 13 years old to apply.";
+        return;
+    }
+
+    // Discord webhook URL
+    const webhookURL = "https://discord.com/api/webhooks/1445433275823952065/jYoILoKeiHjOsQunqR4aNUARpCSdDxmMAbVcmJnbC9zdncxS-SfK4J6xAGCUpNFCL3_P";
+
+    const data = {
+        content: `New Vigo Labs Application:\n**Discord:** ${discord}\n**Age:** ${age}\n**Reason:** ${reason}\n**Branch:** ${branch}`
+    };
+
+    try {
+        await fetch(webhookURL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        localStorage.setItem('applicationSubmitted', 'true');
+        container.innerHTML = "<h1>Thank you! Your application has been submitted.</h1>";
+    } catch (err) {
+        console.error(err);
+        message.textContent = "Error submitting application. Please try again later.";
+    }
+});
+
+  </script>
+      </body>
+    </html>
